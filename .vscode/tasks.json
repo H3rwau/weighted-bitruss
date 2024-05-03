@@ -1,0 +1,145 @@
+{
+    "tasks": [
+        {
+            "type": "cppbuild",
+            "label": "weightedbitruss",
+            "command": "E:\\MINGW64\\bin\\g++.exe",
+            "args": [
+                //"-DDEBUG",
+                "-O3",
+                "-g",    //生成和调试有关的信息
+                "${workspaceFolder}\\bitruss\\weightedbitruss.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 
+                "${workspaceFolder}\\bitruss\\src\\*.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 
+                "-I","${workspaceFolder}\\bitruss\\inc",      // 参数-I 和工程路径 指明了项目中要引用的非标准头文件的位置。 include对应工程目录下的include文件夹名字，可自行修改                   
+                "-o",                      
+                "${workspaceFolder}\\bitruss\\out\\weightedbitruss.exe", //指定输出的文件名为out，默认a.exe。out对应工程目录下的out文件夹名字，可自行修改 
+                "-std=c++17",                                      //使用c++17标准编译
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "调试器生成的任务。"
+        },
+
+        {
+            "type": "cppbuild",
+            "label": "localweighted",
+            "command": "E:\\MINGW64\\bin\\g++.exe",
+            "args": [
+                //"-DDEBUG",
+                "-O1",
+                "-g",    //生成和调试有关的信息
+                "${workspaceFolder}\\bitruss\\localweighted.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 
+                "${workspaceFolder}\\bitruss\\src\\*.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 
+                "-I","${workspaceFolder}\\bitruss\\inc",      // 参数-I 和工程路径 指明了项目中要引用的非标准头文件的位置。 include对应工程目录下的include文件夹名字，可自行修改                   
+                "-o",                      
+                "${workspaceFolder}\\bitruss\\out\\localweighted.exe", //指定输出的文件名为out，默认a.exe。out对应工程目录下的out文件夹名字，可自行修改 
+                "-std=c++17",                                      //使用c++17标准编译
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "调试器生成的任务。"
+        },
+         {
+            "type": "cppbuild",
+            "label": "localweightedNew",
+            "command": "E:\\MINGW64\\bin\\g++.exe",
+            "args": [
+                //"-DDEBUG",
+                // "-O1",
+                "-g",    //生成和调试有关的信息
+                "${workspaceFolder}\\bitruss\\localweightedNew.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 
+                "${workspaceFolder}\\bitruss\\src\\*.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 
+                "-I","${workspaceFolder}\\bitruss\\inc",      // 参数-I 和工程路径 指明了项目中要引用的非标准头文件的位置。 include对应工程目录下的include文件夹名字，可自行修改                   
+                "-o",                      
+                "${workspaceFolder}\\bitruss\\out\\localweightedNew.exe", //指定输出的文件名为out，默认a.exe。out对应工程目录下的out文件夹名字，可自行修改 
+                "-std=c++17",                                      //使用c++17标准编译
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "调试器生成的任务。"
+        },
+        {
+            "type": "cppbuild",
+            "label": "weightedbitrussNew",
+            "command": "E:\\MINGW64\\bin\\g++.exe",
+            "args": [
+                //"-DDEBUG",
+                "-O3",
+                "-g",    //生成和调试有关的信息
+                "${workspaceFolder}\\bitruss\\weightedbitrussNew.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 
+                "${workspaceFolder}\\bitruss\\src\\*.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 
+                "-I","${workspaceFolder}\\bitruss\\inc",      // 参数-I 和工程路径 指明了项目中要引用的非标准头文件的位置。 include对应工程目录下的include文件夹名字，可自行修改                   
+                "-o",                      
+                "${workspaceFolder}\\bitruss\\out\\weightedbitrussNew.exe", //指定输出的文件名为out，默认a.exe。out对应工程目录下的out文件夹名字，可自行修改 
+                "-std=c++17",                                      //使用c++17标准编译
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "调试器生成的任务。"
+        },
+        {
+            "type": "cppbuild",
+            "label": "genWeighted",
+            "command": "E:\\MINGW64\\bin\\g++.exe",
+            "args": [
+                //"-DDEBUG",
+                "-O3",
+                "-g",    //生成和调试有关的信息
+                "${workspaceFolder}\\bitruss\\genWeighted.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 
+                "${workspaceFolder}\\bitruss\\src\\*.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 
+                "-I","${workspaceFolder}\\bitruss\\inc",      // 参数-I 和工程路径 指明了项目中要引用的非标准头文件的位置。 include对应工程目录下的include文件夹名字，可自行修改                   
+                "-o",                      
+                "${workspaceFolder}\\bitruss\\out\\genWeighted.exe", //指定输出的文件名为out，默认a.exe。out对应工程目录下的out文件夹名字，可自行修改 
+                "-std=c++17",                                      //使用c++17标准编译
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "调试器生成的任务。"
+        }
+
+        
+    ],
+    
+    "version": "2.0.0"
+    
+}
