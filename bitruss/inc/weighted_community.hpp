@@ -20,6 +20,7 @@ bool kbitruss_verify(BGraph &ktG, vector<intE> &edgeV, intB k, intE mid);
 void construct(BGraph &oG, vector<intE> &edgeV, int l, intB k, double threshold, vector<vector<intE>> &keyEdge, vector<intE> &cvsEdge, vector<pair<double, vector<Edge>>> &res, intV r);
 void construct2(BGraph &oG, vector<intE> &edgeV, vector<int> &isDeleted, int l, intB k, double threshold, vector<vector<intE>> &keyEdge, vector<intE> &cvsEdge, vector<pair<double, vector<Edge>>> &res, intV r);
 void computeKeyEdge(intB k, BGraph &Gres, vector<vector<intE>> &keyEdge, vector<intE> &cvsEdge, double threshold);
+void computeKeyEdge2(intB k, BGraph &Gres, vector<vector<intE>> &keyEdge, vector<intE> &cvsEdge, double threshold, vector<int> &inQueue,intE numEdgebitruss);
 void enumerateCommunities(BGraph &ktG, vector<intE> &edgeV, vector<vector<intE>> &keyEdge, vector<intE> &cvsEdge, vector<pair<double, vector<Edge>>> &res, intV r);
 void union_find_bfcc(BGraph &Gres, vector<intE> &edgeV, intE smallest_index, vector<int> &inQueue, vector<intE> &deletedEdgeV);
 #endif

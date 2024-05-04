@@ -64,7 +64,7 @@ public:
     void k_bitruss_compute(intB k, vector<intE> &edgeV, BGraph &ktG, bool unionBF = false);
     void init_unionButterflty();
     void destroy_unionButterflty();
-    void k_bitruss_new(vector<int> &isDeleted, intB k);
+    intE k_bitruss_new(vector<int> &isDeleted, intB k);
     ~BGraph()
     {
         for (intV i = 0; i < numT; i++)

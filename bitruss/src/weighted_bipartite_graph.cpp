@@ -215,15 +215,14 @@ void BGraph::build_by_edge2(vector<Edge> &tempEdge)
     compute_deg();
 }
 
-void BGraph::k_bitruss_new(vector<int> &isDeleted, intB need_k)
+intE BGraph::k_bitruss_new(vector<int> &isDeleted, intB need_k)
 {
 
-    std::vector<intE> butterflyCnt;
     vector<intV> wedgeCnt(numT, 0);
-    count_per_edge3(*this, butterflyCnt, wedgeCnt, isDeleted);
+    count_per_edge3(*this, this->butterflyCnt, wedgeCnt, isDeleted);
     // intB totCnt = vecAccuSum<intB, intE>(butterflyCnt) / 4;
     // cout << "total butterfly : " << totCnt << endl;
-    std::vector<intE> &tipVal(butterflyCnt);
+    std::vector<intE> &tipVal(this->butterflyCnt);
 
     // init priority queue
     KHeap<intE, intE> queue(numE);
@@ -252,10 +251,9 @@ void BGraph::k_bitruss_new(vector<int> &isDeleted, intB need_k)
     // start peeling
     std::vector<intV> hop2Neighs(max(numU, numV));
     intV hop2NeighsPtr = 0;
-
+    int numPeel = 0;
     while (!queue.empty())
     {
-
         pair<intE, intE> kv = queue.top();
 
         intE e = kv.first;
@@ -263,9 +261,11 @@ void BGraph::k_bitruss_new(vector<int> &isDeleted, intB need_k)
         queue.pop();
         if (k >= need_k)
         {
-            return;
+            return numPeel;
         }
         isDeleted[e] = 2;
+        numPeel++;
+        // cout << numPeel << endl;
         if (k == 0)
             continue;
         // u -> vertex whose 2-hop neighborhood will be explored
@@ -327,7 +327,7 @@ void BGraph::k_bitruss_new(vector<int> &isDeleted, intB need_k)
             marked[adj[v][i]] = numE + 1;
         maxK = k;
     }
-    return;
+    return numPeel;
 }
 
 void BGraph::k_bitruss_compute(intB k, vector<intE> &edgeV, BGraph &ktG, bool unionBF)

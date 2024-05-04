@@ -132,6 +132,7 @@ void get_cur_community(BGraph &ktG, vector<bool> &isProcessed, vector<Edge> &cur
 }
 void get_cur_community_butterfly_connected(const BGraph &ktG, const vector<int> &isProcessed, const vector<intE> &hop2Size, intE ce, vector<Edge> &cur_community, vector<intE> &need_deleted)
 {
+    double findbcc_start = getWallTime();
     vector<bool> visited(ktG.numE, false);
     vector<intV> hop2Neighs(max(ktG.realnumU, ktG.realnumV));
     vector<intE> marked(ktG.numT, ktG.numE + 1);
@@ -224,6 +225,8 @@ void get_cur_community_butterfly_connected(const BGraph &ktG, const vector<int> 
         for (intV i = 0; i < ktG.deg[v]; i++)
             marked[ktG.adj[v][i]] = ktG.numE + 1;
     }
+    double findbcc_end = getWallTime();
+    findbcc_time += findbcc_end - findbcc_start;
 }
 
 void get_cur_community_butterfly_connected2(BGraph &ktG, vector<int> &isProcessed, intE ce, vector<Edge> &cur_community, vector<intE> &need_deleted)
@@ -683,50 +686,29 @@ void construct2(BGraph &Gt, vector<intE> &edgeV, vector<int> &isDeleted, int l, 
     // Gt = edgeV[0:l]
     // compute k-bitruss of Gt
     // isDeleted rep. edges for Gt
-
+    for (int i = 0; i <= l; i++)
+    {
+        isDeleted[edgeV[i]] = 0;
+    }
+    for (int i = l + 1; i < edgeV.size(); i++)
+    {
+        isDeleted[edgeV[i]] = 2;
+    }
     // 1. compute k-bitruss for Gt ,and butterflyCnt for edge,and bf_union
-    Gt.k_bitruss_new(isDeleted, k);
+    intE numpeel = Gt.k_bitruss_new(isDeleted, k);
     // 2. comupte keyEdge and cvsEdge for k-bitruss
-    cout << "1" << endl;
+    computeKeyEdge2(k, Gt, keyEdge, cvsEdge, threshold, isDeleted, l + 1 - numpeel);
     // 3. enumerate communities
 
     // 4.
 #if 0
-    BGraph Gk;
-    BGraph Gres;
-    vector<pair<Edge, pair<double, intB>>> tempEdge; //[0,l]
-
-    for (int i = 0; i <= l; i++)
-    {
-        intE e = edgeV[i];
-        Edge edge = Gt.eIdtoEdge(e, Gt.labelsToV); // edge =  (u,v)
-        pair<double, intB> pb = {Gt.wtMap[e], 0};
-        edge.second -= Gt.numU;
-        tempEdge.push_back(make_pair(edge, pb));
-    }
-    Gk.build_by_edge(tempEdge);
-    decompose(Gk);
-    Gk.init_btmap();
-    Gk.init_weightmap();
-    vector<intE> edgeV2;
-    for (int i = k; i < Gk.btMap.size(); i++)
-    {
-        edgeV2.insert(edgeV2.end(), Gk.btMap[i].begin(), Gk.btMap[i].end());
-    }
-    // cout << "compute k-bitruss " << endl;
-    Gk.k_bitruss_compute(k, edgeV2, Gres, true);
-    cout << "Gres.Edge size() = " << Gres.numE << endl;
-
-    // cout << "compute keyEdge of Gres " << endl;
-    computeKeyEdge(k, Gres, keyEdge, cvsEdge, threshold);
     for (int i = 0; i < keyEdge.size(); i++)
     {
-        double wq = Gres.wtMap[keyEdge[i][0]];
+        double wq = Gt.wtMap[keyEdge[i][0]];
         cout << "i = " << i << " , wq : " << wq << endl;
+        cout << "keyEdge[i].size() = " << keyEdge[i].size() << endl;
         cout << "cvsEdge.size() = " << cvsEdge.size() << endl;
     }
-    enumerateCommunities(Gres, edgeV, keyEdge, cvsEdge, res, r); // output communities
-    Gres.destroy_unionButterflty();
 #endif
 }
 
@@ -814,6 +796,178 @@ void computeKeyEdge(intB k, BGraph &Gres, vector<vector<intE>> &keyEdge, vector<
         if (-1 == qe || we > threshold || areDoublesEqual(we, threshold))
             break;
         cout << "qe = " << qe << " the weight = " << Gres.wtMap[qe] << endl;
+        keyEdge.emplace_back(vector<intE>());
+        for (auto &delete_e : deletedEdgeV)
+        {
+            keyEdge[keyID].emplace_back(delete_e);
+            mq.push(delete_e);
+            inQueue[delete_e] = 1;
+        }
+        ++keyID;
+        while (!mq.empty())
+        {
+            oe = mq.front();
+            mq.pop();
+            peelEdgeNum++;
+            // cout << peelEdgeNum << endl;
+            intV u = Gres.eIdToV[oe].first;
+            intV v = Gres.eIdToV[oe].second;
+            if (hop2Size[u] > hop2Size[v])
+                std::swap(u, v);
+
+            // Find the butterfly for oe
+
+            // Mark neighbors of v
+            for (intV i = 0; i < Gres.deg[v]; i++)
+            {
+                intV neigh = Gres.adj[v][i];
+                intE e3 = Gres.eId[v][i];
+                if ((neigh == u) || (inQueue[e3] == 2))
+                    continue;
+                marked[neigh] = e3;
+            }
+
+            // Explore 2-hop neighborhood and count #2-hop paths to 2-hop neighbors
+            for (intV i = 0; i < Gres.deg[u]; i++)
+            {
+                intV neigh = Gres.adj[u][i];
+                intE e1 = Gres.eId[u][i];
+                intE e1Updates = 0;
+                if ((neigh == v) || (inQueue[e1] == 2))
+                    continue;
+                // intV neighDeg;
+                for (intV j = 0; j < Gres.deg[neigh]; j++)
+                {
+                    intV neighOfNeigh = Gres.adj[neigh][j];
+                    intV e2 = Gres.eId[neigh][j];
+                    if ((inQueue[e2] == 2) || (marked[neighOfNeigh] > Gres.numE))
+                        continue;
+                    if (numW[neighOfNeigh] == 0)
+                        hop2Neighs[hop2NeighsPtr++] = neighOfNeigh;
+                    numW[neighOfNeigh]++;
+                    // here rep already exists butterfly
+                    ++e1Updates;
+                    if (inQueue[e2] == 0)
+                    {
+                        --tipVal[e2];
+                        if (tipVal[e2] < k)
+                        {
+                            mq.push(e2);
+                            inQueue[e2] = 1;
+                        }
+                    }
+                }
+
+                if (inQueue[e1] == 0)
+                {
+                    tipVal[e1] -= e1Updates;
+                    if (tipVal[e1] < k)
+                    {
+                        mq.push(e1);
+                        inQueue[e1] = 1;
+                    }
+                }
+            }
+
+            for (intV i = 0; i < hop2NeighsPtr; i++)
+            {
+                intE e3 = marked[hop2Neighs[i]];
+                // assert(e3 < ktG.numE);
+                if (inQueue[e3] == 0)
+                {
+                    tipVal[e3] -= numW[hop2Neighs[i]];
+                    if (tipVal[e3] < k)
+                    {
+                        mq.push(e3);
+                        inQueue[e3] = 1;
+                    }
+                }
+                numW[hop2Neighs[i]] = 0;
+            }
+            // Reset 2-hop neighborhood
+            hop2NeighsPtr = 0;
+
+            // Reset marked neighbors of v
+            for (intV i = 0; i < Gres.deg[v]; i++)
+                marked[Gres.adj[v][i]] = Gres.numE + 1;
+
+            // isProcessed[oe] = 1; // completely deleted
+            inQueue[oe] = 2; // completely deleted
+            cvsEdge.emplace_back(oe);
+        }
+    }
+}
+
+void computeKeyEdge2(intB k, BGraph &Gres, vector<vector<intE>> &keyEdge, vector<intE> &cvsEdge, double threshold, vector<int> &inQueue, intE numEdgebitruss)
+{
+    vector<intE> GkedgeV;
+    GkedgeV.resize(Gres.eIdToV.size());
+    iota(GkedgeV.begin(), GkedgeV.end(), 0);
+    Gres.sort_weight_new(GkedgeV);
+    // reset wedge counts
+    vector<intV> numW;
+    numW.resize(Gres.numT);
+    for (intV i = 0; i < numW.size(); i++)
+        numW[i] = 0;
+
+    // 2-hop neighborhood size. Used to select which vertex to start from
+    vector<intE> hop2Size(Gres.numT, 0);
+    for (intV i = 0; i < Gres.numT; i++)
+        for (intV j = 0; j < Gres.deg[i]; j++)
+            hop2Size[i] += Gres.deg[Gres.adj[i][j]];
+
+    // has the edge been processed
+    // vector<bool> isProcessed(ktG.numE, 0);
+
+    // is the vertex in the neighborhood of the edge being peeled
+    vector<intE> marked(Gres.numT, Gres.numE + 1);
+
+    // start peeling
+    intV finished = 0;
+    vector<intV> hop2Neighs(std::max(Gres.realnumU, Gres.realnumV));
+    intV hop2NeighsPtr = 0;
+
+    vector<intE> &tipVal(Gres.butterflyCnt);
+
+    intE peelEdgeNum = 0;
+    intE smallest_index = 0;
+    vector<Edge> cur_community;
+    vector<pair<double, vector<Edge>>> res;
+    // vector<Edge> cur_community;
+    // cur_community.reserve(Gres.numE);
+    // vector<pair<double, vector<Edge>>> res;
+    int keyID = 0;
+    queue<intE> mq;
+    while (peelEdgeNum < numEdgebitruss)
+    {
+        // findintE oe, re;
+        intE oe, re;
+        intE qe = findstartEdge(smallest_index, GkedgeV, inQueue); // need butterfly connceted  edge weight ==we
+        double we = Gres.wtMap[qe];
+        if (-1 == qe || we > threshold || areDoublesEqual(we, threshold))
+            break;
+        //---------------
+        // find butterfly connceted edge whose weight ==we
+        vector<intE> deletedEdgeV;
+        cur_community.clear();
+        res.push_back({we, cur_community});
+        get_cur_community_butterfly_connected(Gres, inQueue, hop2Size, qe, res.back().second, deletedEdgeV);
+        cout << "res.we :" << res.back().first << endl;
+        cout << "res.size() :" << res.back().second.size() << endl;
+#if 0
+        if (nullptr == Gres.butterflyUnion)
+        {
+            // cout << "unionBF failed" << endl;
+            exit(0);
+        }
+        else
+        {
+            // cout << "unionBF ok" << endl;
+            union_find_bfcc(Gres, GkedgeV, smallest_index, inQueue, deletedEdgeV);
+        }
+        //---------------
+#endif
+        // cout << "qe = " << qe << " the weight = " << we << endl;
         keyEdge.emplace_back(vector<intE>());
         for (auto &delete_e : deletedEdgeV)
         {
@@ -1011,25 +1165,24 @@ void top_r_bitruss_weighted_local2(BGraph &oG, intB k, intV r)
     vector<double> t;
     t.emplace_back(ktG.wtMap[edgeV[0]] + 1); // make t[0] is a value not exists in G.
     // t[0] means the largest edge weight in ktG
+    double init_weight_start = getWallTime();
     intE firstEdgeid = compute_init_weight(ktG, edgeV, k);
+    double init_weight_end = getWallTime();
+    cout << " the init weight time :" << init_weight_end - init_weight_start << " sec" << endl;
     intE firstEdge = edgeV[firstEdgeid];
     cout << "firstEdgeid = " << firstEdgeid << endl;
     cout << "firstEdge = " << firstEdge << endl;
     double t_start = ktG.wtMap[firstEdge];
     t.emplace_back(t_start);
-    vector<int> isDeleted(ktG.numE, 2); // 2 rep. the edge is deleted
-    // edgeV[0:firstEdgeid] set isDeleted as 0
-    for (int i = 0; i <= firstEdgeid; i++)
-    {
-        isDeleted[edgeV[i]] = 0;
-    }
+    vector<int> isDeleted(ktG.numE); // 2 rep. the edge is deleted
+    //edgeV[0:firstEdgeid] set isDeleted as 0
     vector<pair<double, vector<Edge>>> res;
     int ans = 0;
     while (1)
     {
         vector<vector<intE>> keyEdge;
         vector<intE> cvsEdge;
-        cout << "threshold =  " << t[i - 1] << endl;
+        // cout << "threshold =  " << t[i - 1] << endl;
         construct2(ktG, edgeV, isDeleted, firstEdgeid, k, t[i - 1], keyEdge, cvsEdge, res, r);
         // cout << "keyEdge :";
         // print2DVec(keyEdge);

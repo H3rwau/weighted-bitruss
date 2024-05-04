@@ -34,7 +34,7 @@
             "command": "E:\\MINGW64\\bin\\g++.exe",
             "args": [
                 //"-DDEBUG",
-                "-O1",
+                "-O3",
                 "-g",    //生成和调试有关的信息
                 "${workspaceFolder}\\bitruss\\localweighted.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 
                 "${workspaceFolder}\\bitruss\\src\\*.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 
@@ -61,7 +61,7 @@
             "command": "E:\\MINGW64\\bin\\g++.exe",
             "args": [
                 //"-DDEBUG",
-                // "-O1",
+                "-O3",
                 "-g",    //生成和调试有关的信息
                 "${workspaceFolder}\\bitruss\\localweightedNew.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 
                 "${workspaceFolder}\\bitruss\\src\\*.cpp",  //当前工作空间下文件夹source目录名下的所有cpp文件。 source对应工程目录下的source文件夹名字，可自行修改 

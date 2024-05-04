@@ -4,6 +4,7 @@
 #include "weighted_community.hpp"
 #include "decompose.hpp"
 
+double findbcc_time;
 double time1_start;
 double time1_end;
 double time2_start;
@@ -16,8 +17,8 @@ int main(int argc, char const *argv[])
 
     // string datasetname = "filmtrust";
     // string datasetname = "movie100k";
-    string datasetname = "test";
-    // string datasetname = "github_w";
+    // string datasetname = "test";
+    string datasetname = "github_w";
     // string datasetname = "fake";
 
     string inputfile = "../../dataset/" + datasetname + ".txt";
@@ -29,7 +30,7 @@ int main(int argc, char const *argv[])
     BG.init_btmap();
     BG.init_weightmap();
 
-    intB k = 2;
+    intB k = 46;
     int r = 2;
     if (k > BG.maxK)
     {
@@ -39,6 +40,7 @@ int main(int argc, char const *argv[])
     double st = getWallTime();
     top_r_bitruss_weighted_local2(BG, k, r);
     double ed = getWallTime();
+    cout << "findbcc time cost = " << findbcc_time << " sec" << endl;
     cout << "time cost = " << ed - st << " sec" << endl;
 
     return 0;

@@ -4,6 +4,7 @@
 #include "weighted_community.hpp"
 #include "decompose.hpp"
 
+double findbcc_time;
 double time1_start;
 double time1_end;
 double time2_start;
@@ -40,6 +41,7 @@ int main(int argc, char const *argv[])
     double st = getWallTime();
     top_r_bitruss_weighted2(BG, k, r);
     double ed = getWallTime();
+    cout << "findbcc time cost = " << findbcc_time << " sec" << endl;
     cout << "find weighted communities time cost = " << ed - st << " sec" << endl;
 
     return 0;
